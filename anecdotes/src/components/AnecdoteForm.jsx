@@ -1,7 +1,9 @@
 import { useAnecdoteActions } from '../store'
+import { useNotificationActions } from '../notificationStore'
 
 const AnecdoteForm = () => {
   const { add } = useAnecdoteActions()
+  const { setNotification } = useNotificationActions()
 
   const addAnecdote = async (event) => {
     event.preventDefault()
@@ -9,6 +11,7 @@ const AnecdoteForm = () => {
     if (!content.trim()) return
     await add(content)
     event.target.reset()
+    setNotification(`you created '${content}'`, 5)
   }
 
   return (
