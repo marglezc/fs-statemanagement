@@ -76,4 +76,22 @@ describe('anecdotes store and components', () => {
       screen.queryByText('Premature optimization is the root of all evil')
     ).toBeNull()
   })
+
+  it('voting increases the number of votes for an anecdote', async () => {
+    const anecdote = { id: '1', content: 'Test anecdote', votes: 2 }
+    useAnecdoteStore.setState({ anecdotes: [anecdote], filter: '' })
+    anecdoteService.update.mockResolvedValue({ ...anecdote, votes: 3 })
+
+    const { result: actions } = renderHook(() => useAnecdoteActions())
+    await act(async () => {
+      await actions.current.vote('1')
+    })
+
+    const { result: anecdotes } = renderHook(() => useAnecdotes())
+    expect(anecdotes.current[0].votes).toBe(3)
+    expect(anecdoteService.update).toHaveBeenCalledWith('1', {
+      ...anecdote,
+      votes: 3,
+    })
+  })
 })
