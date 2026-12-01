@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react'
 
 vi.mock('./services/anecdotes', () => ({
   default: {
@@ -12,6 +12,7 @@ vi.mock('./services/anecdotes', () => ({
 
 import anecdoteService from './services/anecdotes'
 import useAnecdoteStore, { useAnecdoteActions, useAnecdotes } from './store'
+import AnecdoteList from './components/AnecdoteList'
 
 beforeEach(() => {
   useAnecdoteStore.setState({ anecdotes: [], filter: '' })
@@ -40,5 +41,25 @@ describe('anecdotes store and components', () => {
     expect(anecdotes.current).toEqual(
       expect.arrayContaining(mockAnecdotes)
     )
+  })
+
+  it('provides anecdotes sorted descending by votes to AnecdoteList', () => {
+    const unsorted = [
+      { id: '1', content: 'Low votes', votes: 1 },
+      { id: '2', content: 'High votes', votes: 7 },
+      { id: '3', content: 'Mid votes', votes: 3 },
+    ]
+    useAnecdoteStore.setState({ anecdotes: unsorted, filter: '' })
+
+    const { result } = renderHook(() => useAnecdotes())
+    expect(result.current.map((a) => a.id)).toEqual(['2', '3', '1'])
+
+    render(<AnecdoteList />)
+    const items = screen.getAllByText(/votes$/)
+    expect(items.map((el) => el.textContent)).toEqual([
+      'High votes',
+      'Mid votes',
+      'Low votes',
+    ])
   })
 })
