@@ -1,14 +1,6 @@
 import { create } from 'zustand'
 import anecdoteService from './services/anecdotes'
 
-const getId = () => (100000 * Math.random()).toFixed(0)
-
-const asObject = (anecdote) => ({
-  content: anecdote,
-  id: getId(),
-  votes: 0
-})
-
 const useAnecdoteStore = create((set) => ({
   anecdotes: [],
   filter: '',
@@ -17,6 +9,12 @@ const useAnecdoteStore = create((set) => ({
       const anecdotes = await anecdoteService.getAll()
       set(() => ({ anecdotes }))
     },
+    add: async (content) => {
+      const newAnecdote = await anecdoteService.createNew(content)
+      set((state) => ({
+        anecdotes: state.anecdotes.concat(newAnecdote)
+      }))
+    },
     vote: (id) =>
       set((state) => ({
         anecdotes: state.anecdotes.map((anecdote) =>
@@ -24,10 +22,6 @@ const useAnecdoteStore = create((set) => ({
             ? { ...anecdote, votes: anecdote.votes + 1 }
             : anecdote
         )
-      })),
-    add: (content) =>
-      set((state) => ({
-        anecdotes: state.anecdotes.concat(asObject(content))
       })),
     setFilter: (value) => set(() => ({ filter: value }))
   }

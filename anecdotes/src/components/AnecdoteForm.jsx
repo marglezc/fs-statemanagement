@@ -3,11 +3,11 @@ import { useAnecdoteActions } from '../store'
 const AnecdoteForm = () => {
   const { add } = useAnecdoteActions()
 
-  const addAnecdote = (event) => {
+  const addAnecdote = async (event) => {
     event.preventDefault()
     const content = event.target.anecdote.value
     if (!content.trim()) return
-    add(content)
+    await add(content)
     event.target.reset()
   }
 
