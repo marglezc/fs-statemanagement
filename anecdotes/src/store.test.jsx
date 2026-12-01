@@ -62,4 +62,18 @@ describe('anecdotes store and components', () => {
       'Low votes',
     ])
   })
+
+  it('provides a properly filtered list of anecdotes to AnecdoteList', () => {
+    const anecdotes = [
+      { id: '1', content: 'Debugging is twice as hard', votes: 2 },
+      { id: '2', content: 'Premature optimization is the root of all evil', votes: 5 },
+    ]
+    useAnecdoteStore.setState({ anecdotes, filter: 'debug' })
+
+    render(<AnecdoteList />)
+    expect(screen.getByText('Debugging is twice as hard')).toBeDefined()
+    expect(
+      screen.queryByText('Premature optimization is the root of all evil')
+    ).toBeNull()
+  })
 })
